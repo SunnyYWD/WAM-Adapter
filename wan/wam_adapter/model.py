@@ -161,9 +161,18 @@ class WAMAdapter(nn.Module):
                 dropout=self.config_obj.world.lora_dropout,
             )
         elif self.config_obj.world.train_mode == "full_world":
-            self.wan_model.requires_grad_(True)
+                self.wan_model.requires_grad_(True)
         elif self.config_obj.world.train_mode != "frozen_world":
             raise ValueError(f"Unsupported train_mode: {self.config_obj.world.train_mode}")
+
+        head_type = str(self.config_obj.action.head_type).lower()
+        if head_type in {"bc", "bc_deterministic", "deterministic"}:
+            self.action_generator.head.requires_grad_(False)
+        elif head_type == "diffusion":
+            self.action_generator.bc_continuous_head.requires_grad_(False)
+            self.action_generator.bc_gripper_head.requires_grad_(False)
+        else:
+            raise ValueError(f"Unsupported action.head_type={self.config_obj.action.head_type!r}")
 
     def encode_text(self, prompts: list[str] | None = None, context: torch.Tensor | None = None) -> list[torch.Tensor]:
         if context is not None:

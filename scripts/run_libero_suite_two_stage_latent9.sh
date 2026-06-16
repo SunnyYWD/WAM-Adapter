@@ -20,6 +20,7 @@ STAGE2_STEPS="${STAGE2_STEPS:-35000}"
 GRAD_ACCUM="${GRAD_ACCUM:-4}"
 BATCH_SIZE="${BATCH_SIZE:-1}"
 NUM_WORKERS="${NUM_WORKERS:-2}"
+SAVE_EVERY="${SAVE_EVERY:-5000}"
 STAGE1_PORT="${STAGE1_PORT:-29731}"
 STAGE2_PORT="${STAGE2_PORT:-29732}"
 
@@ -117,6 +118,7 @@ echo "stage2_steps=$STAGE2_STEPS"
 echo "stage2_extra_steps=$STAGE2_EXTRA_STEPS"
 echo "batch_size=$BATCH_SIZE"
 echo "grad_accum=$GRAD_ACCUM"
+echo "save_every=$SAVE_EVERY"
 echo "started_at=$(date -Is)"
 
 if [ "$PRECOMPUTE" = "1" ]; then
@@ -154,7 +156,7 @@ run_train "$STAGE1_PORT" \
   --batch-size "$BATCH_SIZE" \
   --grad-accum "$GRAD_ACCUM" \
   --num-workers "$NUM_WORKERS" \
-  --save-every 1000 \
+  --save-every "$SAVE_EVERY" \
   --log-every 1 \
   --text-device cpu \
   "${STAGE1_RESUME_ARGS[@]}"
@@ -196,7 +198,7 @@ run_train "$STAGE2_PORT" \
   --batch-size "$BATCH_SIZE" \
   --grad-accum "$GRAD_ACCUM" \
   --num-workers "$NUM_WORKERS" \
-  --save-every 2000 \
+  --save-every "$SAVE_EVERY" \
   --log-every 1 \
   --text-device cpu \
   "${STAGE2_RESUME_ARGS[@]}"
