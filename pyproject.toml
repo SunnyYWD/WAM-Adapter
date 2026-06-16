@@ -48,8 +48,8 @@ huggingface = "https://huggingface.co/Wan-AI/"
 modelscope = "https://modelscope.cn/organization/Wan-AI"
 discord = "https://discord.gg/p5XbdQV7"
 
-[tool.setuptools]
-packages = ["wan"]
+[tool.setuptools.packages.find]
+include = ["wan*"]
 
 [tool.setuptools.package-data]
 "wan" = ["**/*.py"]
@@ -62,5 +62,4 @@ profile = "black"
 
 [tool.mypy]
 strict = true
-
 

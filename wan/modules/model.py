@@ -1,5 +1,6 @@
 # Copyright 2024-2025 The Alibaba Wan Team Authors. All rights reserved.
 import math
+from dataclasses import dataclass
 
 import torch
 import torch.nn as nn
@@ -8,7 +9,17 @@ from diffusers.models.modeling_utils import ModelMixin
 
 from .attention import flash_attention
 
-__all__ = ['WanModel']
+__all__ = ['WanForwardOutput', 'WanModel']
+
+
+@dataclass
+class WanForwardOutput:
+    video: list[torch.Tensor]
+    hidden_states: dict[int, torch.Tensor]
+    tokens: torch.Tensor
+    grid_sizes: torch.Tensor
+    seq_lens: torch.Tensor
+    time_embedding: torch.Tensor
 
 
 def sinusoidal_embedding_1d(dim, position):
@@ -414,6 +425,9 @@ class WanModel(ModelMixin, ConfigMixin):
         context,
         seq_len,
         y=None,
+        return_hidden_states=False,
+        hidden_state_layers=None,
+        return_tokens=False,
     ):
         r"""
         Forward pass through the diffusion model
@@ -486,15 +500,34 @@ class WanModel(ModelMixin, ConfigMixin):
             context=context,
             context_lens=context_lens)
 
-        for block in self.blocks:
+        hidden_states = {}
+        if hidden_state_layers is None:
+            hidden_state_layer_set = set(range(self.num_layers)) if return_hidden_states else set()
+        else:
+            hidden_state_layer_set = {int(layer) for layer in hidden_state_layers}
+
+        for layer_idx, block in enumerate(self.blocks):
             x = block(x, **kwargs)
+            if return_hidden_states and layer_idx in hidden_state_layer_set:
+                hidden_states[layer_idx] = x
 
         # head
+        tokens = x
         x = self.head(x, e)
 
         # unpatchify
         x = self.unpatchify(x, grid_sizes)
-        return [u.float() for u in x]
+        video = [u.float() for u in x]
+        if not return_hidden_states and not return_tokens:
+            return video
+        return WanForwardOutput(
+            video=video,
+            hidden_states=hidden_states,
+            tokens=tokens,
+            grid_sizes=grid_sizes,
+            seq_lens=seq_lens,
+            time_embedding=e,
+        )
 
     def unpatchify(self, x, grid_sizes):
         r"""

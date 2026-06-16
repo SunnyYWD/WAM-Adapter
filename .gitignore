@@ -5,3 +5,32 @@ tmp_examples*
 new_checkpoint*
 batch_test*
 nohup*
+
+# Python/build artifacts
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Local model weights, datasets, caches, and generated artifacts
+Wan2.2-TI2V-5B/
+Wan2.2-*/
+cache/
+cache_latents/
+cache_smoke/
+outputs/
+results/
+logs/
+tmp/
+tmp_eval_frames/
+wheels/
+
+# Large local research/reference files
+docx/paper/
+
+# Generated media from local experiments
+*.mp4
+*.avi
+*.mov
+*.mkv

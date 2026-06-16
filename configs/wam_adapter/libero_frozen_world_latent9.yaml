@@ -1,0 +1,53 @@
+dtype: bfloat16
+text_len: 512
+
+world:
+  checkpoint_dir: Wan2.2-TI2V-5B
+  selected_layers: [6, 12, 18, 24, 29]
+  hidden_dim: 3072
+  feature_mode: post_block
+  train_mode: frozen_world
+  lora_layers: []
+  lora_rank: 8
+  lora_alpha: 16.0
+  lora_dropout: 0.0
+  lambda_world: 0.0
+
+world_memory:
+  project_dim: 1024
+  tokens_per_layer: 64
+  compression: query_pool
+  use_layer_embedding: true
+
+action_query:
+  num_queries: 64
+  dim: 1024
+  num_layers: 4
+  num_heads: 16
+  ffn_dim: 4096
+
+bridge_adapter:
+  dim: 1024
+  num_layers: 16
+  num_heads: 16
+  ffn_dim: 4096
+  raw_gate_init: 0.0
+  dropout: 0.0
+
+action:
+  dim: 7
+  horizon: 8
+  scheduler_shift: 5.0
+  num_train_timesteps: 1000
+  inference_steps: 20
+  lambda_action: 1.0
+
+data:
+  image_size: [256, 512]
+  video_frames: 9
+  camera_mode: main_wrist_concat
+  action_norm: q01_q99
+  window_mode: history
+  random_window: true
+  use_latent_cache: true
+  latent_temporal_stride: 4
